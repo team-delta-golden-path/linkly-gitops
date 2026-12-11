@@ -1,0 +1,9 @@
+service: link-preview
+team: analytics
+environment: dev
+costCentre: analytics
+
+image:
+  repository: 113016737928.dkr.ecr.eu-west-2.amazonaws.com/link-preview
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  
