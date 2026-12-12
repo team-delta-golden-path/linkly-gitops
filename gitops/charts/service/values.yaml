@@ -1,0 +1,29 @@
+service: ""
+team: ""
+environment: ""
+costCentre: ""
+
+ecrRegistry: 113016737928.dkr.ecr.eu-west-2.amazonaws.com
+
+image:
+  repository: ""
+  digest: ""
+
+replicas: 1
+port: 8080
+healthPath: /healthz
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+domain: tm-ibrahimali.com
+
+gateway:
+  name: traefik-gateway
+  namespace: traefik
+  
