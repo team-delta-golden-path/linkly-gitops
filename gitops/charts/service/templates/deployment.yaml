@@ -15,9 +15,16 @@ spec:
         {{- include "service.labels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.service }}
+      securityContext:
+        runAsNonRoot: true
       containers:
         - name: {{ .Values.service }}
-          image: "{{ .Values.image.repository }}@{{ required "image.digest is required" .Values.image.digest }}"
+          image: "{{ .Values.image.repository | default (printf "%s/%s" .Values.ecrRegistry .Values.service) }}@{{ required "image.digest is required" .Values.image.digest }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: {{ .Values.port }}
@@ -31,3 +38,4 @@ spec:
               port: http
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+            
