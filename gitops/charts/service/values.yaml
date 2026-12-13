@@ -3,7 +3,7 @@ team: ""
 environment: ""
 costCentre: ""
 
-ecrRegistry: 113016737928.dkr.ecr.eu-west-2.amazonaws.com
+ecrRegistry: NEW_ACCOUNT_ID.dkr.ecr.eu-west-2.amazonaws.com
 
 image:
   repository: ""
@@ -26,4 +26,3 @@ domain: tm-ibrahimali.com
 gateway:
   name: traefik-gateway
   namespace: traefik
-  
