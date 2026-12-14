@@ -1,0 +1,41 @@
+# One Argo CD app for every folder in dev/. Adding a service needs no change here.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: services-dev
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/team-delta-golden-path/linkly-gitops.git
+        revision: feat/TEAMDELTA-52-applicationset
+        directories:
+          - path: dev/*
+  template:
+    metadata:
+      name: "{{.path.basename}}-dev"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/team-delta-golden-path/linkly-gitops.git
+        targetRevision: feat/TEAMDELTA-52-applicationset
+        path: gitops/charts/service
+        helm:
+          valueFiles:
+            - "/{{.path.path}}/values.yaml"
+          parameters:
+            - name: service
+              value: "{{.path.basename}}"
+            - name: environment
+              value: dev
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.path.basename}}-dev"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
