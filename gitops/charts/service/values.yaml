@@ -3,7 +3,7 @@ team: ""
 environment: ""
 costCentre: ""
 
-ecrRegistry: ecrRegistry: 338598051212.dkr.ecr.eu-west-2.amazonaws.com
+ecrRegistry: 338598051212.dkr.ecr.eu-west-2.amazonaws.com
 
 image:
   repository: ""
