@@ -10,7 +10,7 @@ spec:
   generators:
     - git:
         repoURL: https://github.com/team-delta-golden-path/linkly-gitops.git
-        revision: feat/TEAMDELTA-52-applicationset
+        revision: main
         directories:
           - path: dev/*
   template:
@@ -20,7 +20,7 @@ spec:
       project: default
       source:
         repoURL: https://github.com/team-delta-golden-path/linkly-gitops.git
-        targetRevision: feat/TEAMDELTA-52-applicationset
+        targetRevision: main
         path: gitops/charts/service
         helm:
           valueFiles:
