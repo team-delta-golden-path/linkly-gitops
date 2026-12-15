@@ -17,7 +17,7 @@ spec:
     metadata:
       name: "{{.path.basename}}-dev"
     spec:
-      project: default
+      project: services
       source:
         repoURL: https://github.com/team-delta-golden-path/linkly-gitops.git
         targetRevision: main
