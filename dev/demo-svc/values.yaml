@@ -1,9 +1,0 @@
-# Test service for TEAMDELTA-52. The folder name is the service name.
-team: analytics
-costCentre: analytics
-
-image:
-  # demo-svc has no image of its own, so it borrows the service template's
-  repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/linkly-service-template
-  # placeholder: replace with a real digest before testing on the cluster
-  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
