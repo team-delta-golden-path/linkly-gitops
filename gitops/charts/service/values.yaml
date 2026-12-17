@@ -26,3 +26,8 @@ domain: delta.tm-ibrahimali.com
 gateway:
   name: traefik-gateway
   namespace: traefik
+
+monitoring:
+  enabled: true
+  ruleLabels:
+    release: kube-prometheus-stack

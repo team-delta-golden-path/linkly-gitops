@@ -1,0 +1,23 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Values.service }}
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+    {{- toYaml .Values.monitoring.ruleLabels | nindent 4 }}
+spec:
+  groups:
+    - name: {{ .Values.service }}.rules
+      rules:
+        - alert: ServiceDown
+          expr: kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}",deployment="{{ .Values.service }}"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            team: {{ .Values.team }}
+            service: {{ .Values.service }}
+          annotations:
+            summary: "{{ .Values.service }} has no ready pods"
+            description: "{{ .Values.service }} in {{ .Release.Namespace }} has had no ready pods for 5 minutes."
+{{- end }}
