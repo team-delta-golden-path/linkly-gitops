@@ -1,0 +1,54 @@
+name: Helm chart check
+
+on:
+  pull_request:
+    paths:
+      - "gitops/charts/**"
+      - ".github/workflows/helm-chart-check.yml"
+
+permissions:
+  contents: read
+
+env:
+  CHART: gitops/charts/service
+  EXAMPLE: gitops/charts/service/examples/link-preview-values.yaml
+  KUBECONFORM_VERSION: v0.6.7
+  KUBECONFORM_SHA256: 95f14e87aa28c09d5941f11bd024c1d02fdc0303ccaa23f61cef67bc92619d73
+
+jobs:
+  helm-chart-check:
+    name: helm-chart-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL -o kubeconform.tar.gz "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "${KUBECONFORM_SHA256}  kubeconform.tar.gz" | sha256sum -c -
+          tar -xzf kubeconform.tar.gz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Helm lint
+        run: helm lint "$CHART" -f "$EXAMPLE"
+
+      - name: Helm template
+        run: helm template test "$CHART" -f "$EXAMPLE" > rendered.yaml
+
+      - name: Validate with kubeconform
+        run: |
+          kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/1c380e6a4f0dd97e0779116a913f07a07f369e24/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered.yaml
+
+      - name: Missing required value fails
+        run: |
+          if helm template test "$CHART" -f "$EXAMPLE" --set environment= > /dev/null 2>&1; then
+            echo "Rendering without environment should fail but it passed" >&2
+            exit 1
+          fi
+          echo "Rendering without environment failed as expected"
