@@ -1,0 +1,82 @@
+name: Promote to prod
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to promote, e.g. demo-svc
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.service }}
+    runs-on: ubuntu-latest
+    env:
+      SERVICE: ${{ inputs.service }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Copy the dev digest into prod
+        id: digest
+        run: |
+          if [[ ! "$SERVICE" =~ ^[a-z0-9-]+$ ]]; then
+            echo "Service name can only use lowercase letters, numbers and dashes" >&2
+            exit 1
+          fi
+
+          DEV_FILE="dev/$SERVICE/values.yaml"
+          PROD_FILE="prod/$SERVICE/values.yaml"
+
+          if [ ! -f "$DEV_FILE" ]; then
+            echo "$DEV_FILE not found" >&2
+            exit 1
+          fi
+
+          if [ ! -f "$PROD_FILE" ]; then
+            echo "$PROD_FILE not found, add the service to prod first" >&2
+            exit 1
+          fi
+
+          DIGEST=$(yq '.image.digest' "$DEV_FILE")
+
+          if [[ ! "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "$DEV_FILE has no valid image.digest (got: $DIGEST)" >&2
+            exit 1
+          fi
+
+          PROD_DIGEST=$(yq '.image.digest' "$PROD_FILE")
+
+          if [ "$DIGEST" = "$PROD_DIGEST" ]; then
+            echo "Prod already runs $DIGEST" >&2
+            exit 1
+          fi
+
+          DIGEST="$DIGEST" yq -i '.image.digest = strenv(DIGEST)' "$PROD_FILE"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Open the promotion PR
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          BRANCH="promote/$SERVICE-${DIGEST:7:12}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add "prod/$SERVICE/values.yaml"
+          git commit -m "chore: promote $SERVICE to prod"
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: promote $SERVICE to prod" \
+            --body "Promotes the image tested in dev. Digest: \`$DIGEST\`"

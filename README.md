@@ -10,3 +10,9 @@ Every service gets these from the shared chart automatically. Turn them off with
   Until Grafana has a public address: `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80`, then open `http://localhost:3000/d/demo-svc-dev`.
 - **Alert:** `ServiceDown` fires when the service has had no ready pods for 5 minutes. It carries the service's team and name.
   Alerts go to Alertmanager in kube-prometheus-stack (`monitoring` namespace).
+
+
+## Promote to prod
+
+Actions → **Promote to prod** → **Run workflow** → type the service name (e.g. `demo-svc`).
+It opens a PR copying the image digest tested in dev into `prod/<service>/values.yaml`. One approval, merge, and prod runs the same image.
