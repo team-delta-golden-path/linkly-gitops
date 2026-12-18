@@ -46,6 +46,12 @@ jobs:
           fi
 
           DIGEST=$(yq '.image.digest' "$DEV_FILE")
+
+          if [[ ! "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "$DEV_FILE has no valid image.digest (got: $DIGEST)" >&2
+            exit 1
+          fi
+
           PROD_DIGEST=$(yq '.image.digest' "$PROD_FILE")
 
           if [ "$DIGEST" = "$PROD_DIGEST" ]; then
