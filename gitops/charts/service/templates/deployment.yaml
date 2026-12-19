@@ -17,6 +17,8 @@ spec:
       serviceAccountName: {{ .Values.service }}
       securityContext:
         runAsNonRoot: true
+        runAsUser: {{ .Values.runAsUser }}
+        runAsGroup: {{ .Values.runAsUser }}
       containers:
         - name: {{ .Values.service }}
           image: "{{ .Values.image.repository | default (printf "%s/%s" .Values.ecrRegistry .Values.service) }}@{{ required "image.digest is required" .Values.image.digest }}"
