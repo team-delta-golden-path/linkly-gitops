@@ -3,4 +3,4 @@ costCentre: platform
 
 image:
   repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/linkly-service-template
-  digest: sha256:ca3fd7e6400dfae6723dfb76953ad60bc0b466b4e69d22e71e3bb30ec48ed06d
+  digest: sha256:d93a6328252457e1c7534c3a94a9697c37fb23585729d23aebc21b3ecf513f3a
