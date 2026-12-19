@@ -10,6 +10,7 @@ image:
   digest: ""
 
 replicas: 1
+runAsUser: 10001
 port: 8080
 healthPath: /healthz
 
