@@ -1,0 +1,6 @@
+team: platform
+costCentre: platform
+
+image:
+  repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/linkly-shortener
+  digest: sha256:1a4ab06f57514b6542cb6a8e26aa7939ca909070a24c50bb14830b45fc884b25
