@@ -4,3 +4,4 @@ costCentre: platform
 image:
   repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/linkly-service-template
   digest: sha256:22678bde0dc89a51df366d04a59ff5edf0cfceded256a23951a988b1da7aaa36
+# touched to test the Argo CD webhook (TEAMDELTA-117)
