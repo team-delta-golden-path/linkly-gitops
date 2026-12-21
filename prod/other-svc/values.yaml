@@ -1,0 +1,5 @@
+team: platform
+costCentre: platform
+
+image:
+  repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/linkly-service-template
