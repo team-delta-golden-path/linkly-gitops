@@ -1,0 +1,8 @@
+{
+  "team": "links",
+  "costCentre": "links",
+  "image": {
+    "repository": "338598051212.dkr.ecr.eu-west-2.amazonaws.com/hello",
+    "digest": "sha256:35d01dec7f4268d224cb6a032495c4220d54691310917e9642e79c7fc92b6f4a"
+  }
+}
