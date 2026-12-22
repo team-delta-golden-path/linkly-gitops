@@ -9,7 +9,11 @@ spec:
     - name: {{ .Values.gateway.name }}
       namespace: {{ .Values.gateway.namespace }}
   hostnames:
+    {{- if eq .Values.environment "prod" }}
+    - "{{ .Values.service }}.{{ .Values.domain }}"
+    {{- else }}
     - "{{ .Values.service }}.{{ .Values.environment }}.{{ .Values.domain }}"
+    {{- end }}
   rules:
     - backendRefs:
         - name: {{ .Values.service }}
