@@ -32,3 +32,5 @@ monitoring:
   enabled: true
   ruleLabels:
     release: kube-prometheus-stack
+
+env: {}
