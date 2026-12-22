@@ -41,8 +41,8 @@ jobs:
           fi
 
           if [ ! -f "$PROD_FILE" ]; then
-            echo "$PROD_FILE not found, add the service to prod first" >&2
-            exit 1
+            mkdir -p "prod/$SERVICE"
+            yq 'del(.image.digest)' "$DEV_FILE" > "$PROD_FILE"
           fi
 
           DIGEST=$(yq '.image.digest' "$DEV_FILE")
