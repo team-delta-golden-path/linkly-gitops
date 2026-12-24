@@ -7,6 +7,6 @@
   },
   "env": {
     "DB_HOST": "pixel-wall-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com",
-    "DB_SECRET_ARN": "arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-673959fd-bd15-45b7-abe3-fba7be42b4d3-T9TUrn"
+    "DB_SECRET_ARN": "arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-21f5f495-3fda-4b9e-a1e6-56c76c96ec87-7OfBWb"
   }
 }
