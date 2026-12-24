@@ -68,6 +68,14 @@ jobs:
             exit 1
           fi
 
+          open_pr=$(gh pr list --repo team-delta-golden-path/linkly-platform \
+            --head "$branch" --state open --json url --jq '.[0].url // empty')
+
+          if [ -n "$open_pr" ]; then
+            echo "::notice::A promotion PR is already open: $open_pr"
+            exit 0
+          fi
+
           # Same file, but for prod.
           jq '.environment = "prod"' "$dev_file" > "$prod_file"
 
@@ -78,7 +86,8 @@ jobs:
           git switch --quiet --create "$branch"
           git add "$prod_file"
           git commit --quiet -m "feat: promote $SERVICE to prod"
-          git push --quiet origin "$branch"
+          # Force replaces a branch left behind by a promotion PR that was closed without merging.
+          git push --quiet --force origin "$branch"
 
           gh pr create \
             --repo team-delta-golden-path/linkly-platform \

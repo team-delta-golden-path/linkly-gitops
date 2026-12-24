@@ -14,6 +14,6 @@ Every service gets these from the shared chart automatically. Turn them off with
 ## Promote to prod
 
 Actions → **Promote to prod** → **Run workflow** → type the service name (e.g. `link-preview`).
-It opens a PR in `linkly-platform` that adds the service to prod and shows the prod plan. The PR needs 2 approvals from the `delta` team. After the merge, Terraform builds the service's prod resources, and only if that passes, the image running in dev goes to prod.
+It opens a PR in `linkly-platform` that adds the service to prod and shows the prod plan. The PR needs 2 approvals from the `delta` team. After the merge, Terraform builds the service's prod resources, and only if that passes, the image running in dev goes to prod. The service must answer on `/healthz` in dev, or the promotion stops.
 
 The workflow needs two repository secrets from the `linkly-platform-writer` GitHub App: `PLATFORM_WRITER_APP_CLIENT_ID` and `PLATFORM_WRITER_APP_PRIVATE_KEY`.
