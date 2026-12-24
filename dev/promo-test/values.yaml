@@ -1,0 +1,12 @@
+{
+  "team": "links",
+  "costCentre": "links",
+  "image": {
+    "repository": "338598051212.dkr.ecr.eu-west-2.amazonaws.com/promo-test",
+    "digest": "sha256:02b616a3f53b8ae10ee148d38d119c75d4b1503ed859255947b0ea7838ac0bd2"
+  },
+  "env": {
+    "DB_HOST": "promo-test-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com",
+    "DB_SECRET_ARN": "arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-fffae826-8355-48ff-a1c3-1f94660c7cb9-jksn4Y"
+  }
+}
