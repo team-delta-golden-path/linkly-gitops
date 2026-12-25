@@ -1,6 +1,7 @@
 name: Promote to prod
 
-# The one manual step. Opens a PR in linkly-platform that adds the service to prod.
+# The one manual step. Opens a PR in linkly-platform that puts the image running in dev into prod.
+# Works for a new service and for a new version of one already in prod.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +17,8 @@ jobs:
     name: Open the promotion PR
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - name: Generate platform writer token
         id: writer-token
@@ -35,7 +38,14 @@ jobs:
           ref: main
           token: ${{ steps.writer-token.outputs.token }}
 
-      - name: Copy the dev file to prod and open the PR
+      - name: Checkout linkly-gitops
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: gitops
+          persist-credentials: false
+
+      - name: Copy the dev file and image to prod and open the PR
         env:
           GH_TOKEN: ${{ steps.writer-token.outputs.token }}
           APP_SLUG: ${{ steps.writer-token.outputs.app-slug }}
@@ -50,6 +60,7 @@ jobs:
 
           dev_file="terraform/services/dev/$SERVICE.json"
           prod_file="terraform/services/prod/$SERVICE.json"
+          dev_values="gitops/dev/$SERVICE/values.yaml"
           branch="promote/$SERVICE"
 
           if [ ! -f "$dev_file" ]; then
@@ -57,8 +68,24 @@ jobs:
             exit 1
           fi
 
-          if [ -f "$prod_file" ]; then
-            echo "::notice::$prod_file already exists, nothing to do"
+          if [ ! -f "$dev_values" ]; then
+            echo "::error::$SERVICE is not deployed to dev yet"
+            exit 1
+          fi
+
+          digest=$(yq '.image.digest' "$dev_values")
+
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "::error::$dev_values has no valid image.digest"
+            exit 1
+          fi
+
+          # Same file, but for prod, with the exact image running in dev.
+          jq --arg digest "$digest" '.environment = "prod" | .image = {digest: $digest}' "$dev_file" > "$prod_file"
+          git add "$prod_file"
+
+          if git diff --cached --quiet; then
+            echo "::notice::Nothing new to promote. The image of $SERVICE in dev is already the approved one for prod"
             exit 0
           fi
 
@@ -72,26 +99,31 @@ jobs:
             --head "$branch" --state open --json url --jq '.[0].url // empty')
 
           if [ -n "$open_pr" ]; then
-            echo "::notice::A promotion PR is already open: $open_pr"
-            exit 0
-          fi
+            git fetch --quiet --depth=1 origin "$branch"
 
-          # Same file, but for prod.
-          jq '.environment = "prod"' "$dev_file" > "$prod_file"
+            if git diff --cached --quiet FETCH_HEAD -- "$prod_file"; then
+              echo "::notice::A promotion PR for this version is already open: $open_pr"
+              exit 0
+            fi
+          fi
 
           user_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq '.id')
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
 
           git switch --quiet --create "$branch"
-          git add "$prod_file"
           git commit --quiet -m "feat: promote $SERVICE to prod"
-          # Force replaces a branch left behind by a promotion PR that was closed without merging.
+          # Force replaces an older version on the branch, from an open PR or one closed without merging.
           git push --quiet --force origin "$branch"
+
+          if [ -n "$open_pr" ]; then
+            echo "::notice::Dev has a newer version, so the open PR was updated and needs approving again: $open_pr"
+            exit 0
+          fi
 
           gh pr create \
             --repo team-delta-golden-path/linkly-platform \
             --base main \
             --head "$branch" \
             --title "Promote service: $SERVICE (prod)" \
-            --body "Promotes $SERVICE to prod. Needs 2 approvals. Check the prod plan below before approving. After merging, Terraform builds its prod resources, and only if that passes, the image running in dev goes to prod."
+            --body "Promotes $SERVICE to prod. Needs 2 approvals. The diff shows the exact image that goes to prod, which is the one in dev. Before approving, check the new version at https://$SERVICE.dev.delta.tm-ibrahimali.com and the prod plan below. After merging, Terraform builds any new prod resources, and only if that passes, the image goes to prod."
