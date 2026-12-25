@@ -2,7 +2,7 @@ team: links
 costCentre: links
 image:
   repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/promo-test
-  digest: sha256:02b616a3f53b8ae10ee148d38d119c75d4b1503ed859255947b0ea7838ac0bd2
+  digest: sha256:607e68f715f3c5c2fccfe374f639cf05fcf6252f5953a381758909a4112d4e65
 env:
   DB_HOST: promo-test-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com
   DB_SECRET_ARN: arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-4f483c4f-4d49-478b-8e1a-b5cd828fa104-WeH5SJ
