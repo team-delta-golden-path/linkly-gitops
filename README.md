@@ -17,6 +17,8 @@ Use it for a new service and for every new version after that. It opens a PR in 
 
 - **Nothing new in dev:** the run changes nothing and opens no PR.
 - **Dev moved on while the PR was open:** run it again. The same PR gets the newer image and needs approving again.
-- **Roll back:** revert the promotion PR in `linkly-platform`. Do not edit the image in `prod/` here, because the next promotion run puts the approved image back.
+- **Roll back:** revert the promotion PR in `linkly-platform`. The revert needs 2 approvals too. Do not edit the image in `prod/` here, because the next promotion run puts the approved image back.
+- **Settings:** for a service already in prod, only the image is carried over. If a new version needs a setting you added to its `dev/` values, add it to its `prod/` values in a PR before you promote.
+- **Resources:** these are copied from the service's dev file, so check the prod plan for resource changes, not only the image.
 
 The workflow needs two repository secrets from the `linkly-platform-writer` GitHub App: `PLATFORM_WRITER_APP_CLIENT_ID` and `PLATFORM_WRITER_APP_PRIVATE_KEY`.
