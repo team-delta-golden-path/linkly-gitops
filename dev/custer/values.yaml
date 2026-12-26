@@ -1,0 +1,12 @@
+{
+  "team": "links",
+  "costCentre": "links",
+  "image": {
+    "repository": "338598051212.dkr.ecr.eu-west-2.amazonaws.com/custer",
+    "digest": "sha256:53c942304481aea01b6e1eadde0b5ba7f85395a75fea579eed9bea3574354b4c"
+  },
+  "env": {
+    "DB_HOST": "custer-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com",
+    "DB_SECRET_ARN": "arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-c689fc01-e0be-4304-8f7f-be617856b2bd-YMmcVX"
+  }
+}
