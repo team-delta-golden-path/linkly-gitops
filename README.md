@@ -8,7 +8,7 @@ Every service gets these from the shared chart automatically. Turn them off with
 - **Dashboard:** requests per second, 5xx errors, p95 latency and pods up, for that service only.
   Grafana is internal only. With Tailscale on, point `kubectl` at the cluster (`aws eks update-kubeconfig --name linkly-eks-<environment> --region eu-west-2`), run `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80`, then open `http://localhost:3000/d/<service>-<environment>`, e.g. `/d/demo-svc-dev`.
 - **Alert:** `ServiceDown` fires when the service has had no ready pods for 5 minutes. It carries the service's team and name.
-  Alerts go to Alertmanager in kube-prometheus-stack (`monitoring` namespace).
+  Alerts go to Alertmanager in kube-prometheus-stack (`monitoring` namespace), which sends `ServiceDown` to Slack (`#all-linkly`).
 
 ## Promote to prod
 
