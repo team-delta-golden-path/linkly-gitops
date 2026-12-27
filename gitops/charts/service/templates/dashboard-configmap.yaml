@@ -54,10 +54,9 @@ data:
           "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "targets": [
-            { "refId": "A", "expr": "{{ if and (eq .Values.environment "prod") .Values.rolloutEnabled }}(sum(kube_pod_status_ready{namespace=\"{{ .Release.Namespace }}\",condition=\"true\",pod=~\"{{ .Values.service }}-[a-z0-9]+-[a-z0-9]+\"}) or vector(0)){{ else }}kube_deployment_status_replicas_available{namespace=\"{{ .Release.Namespace }}\",deployment=\"{{ .Values.service }}\"}{{ end }}" }
+            { "refId": "A", "expr": "kube_deployment_status_replicas_available{namespace=\"{{ .Release.Namespace }}\",deployment=\"{{ .Values.service }}\"}" }
           ]
         }
       ]
     }
 {{- end }}
-

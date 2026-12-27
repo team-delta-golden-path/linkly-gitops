@@ -1,32 +1,11 @@
-{{- $rollout := and (eq .Values.environment "prod") .Values.rolloutEnabled -}}
-{{- if $rollout }}
-{{- if lt (int .Values.replicas) 2 }}
-{{- fail "Production canaries require replicas >= 2" }}
-{{- end }}
-apiVersion: argoproj.io/v1alpha1
-kind: Rollout
-{{- else }}
 apiVersion: apps/v1
 kind: Deployment
-{{- end }}
 metadata:
   name: {{ .Values.service }}
   labels:
     {{- include "service.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicas }}
-  {{- if $rollout }}
-  minReadySeconds: 10
-  progressDeadlineSeconds: 180
-  progressDeadlineAbort: true
-  strategy:
-    canary:
-      maxUnavailable: 0
-      maxSurge: 1
-      steps:
-        - setWeight: 50
-        - pause: {}
-  {{- end }}
   selector:
     matchLabels:
       {{- include "service.selectorLabels" . | nindent 6 }}
@@ -72,4 +51,3 @@ spec:
                 optional: true
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-

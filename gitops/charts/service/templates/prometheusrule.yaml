@@ -11,7 +11,7 @@ spec:
     - name: {{ .Values.service }}.rules
       rules:
         - alert: ServiceDown
-          expr: {{ if and (eq .Values.environment "prod") .Values.rolloutEnabled }}(sum(kube_pod_status_ready{namespace="{{ .Release.Namespace }}",condition="true",pod=~"{{ .Values.service }}-[a-z0-9]+-[a-z0-9]+"}) or vector(0)){{ else }}kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}",deployment="{{ .Values.service }}"}{{ end }} == 0
+          expr: kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}",deployment="{{ .Values.service }}"} == 0
           for: 5m
           labels:
             severity: critical
@@ -21,4 +21,3 @@ spec:
             summary: "{{ .Values.service }} has no ready pods"
             description: "{{ .Values.service }} in {{ .Release.Namespace }} has had no ready pods for 5 minutes."
 {{- end }}
-
