@@ -5,4 +5,4 @@ image:
   digest: sha256:607e68f715f3c5c2fccfe374f639cf05fcf6252f5953a381758909a4112d4e65
 env:
   DB_HOST: promo-test-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com
-  DB_SECRET_ARN: arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-1631bbb7-f5e6-4260-bb34-21f604b26a15-FrEZq4
+  DB_SECRET_ARN: arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-63b05022-14d8-47da-9a5d-b010ad246787-bddTCm
