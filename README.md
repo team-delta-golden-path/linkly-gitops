@@ -17,8 +17,23 @@ Use it for a new service and for every new version after that. It opens a PR in 
 
 - **Nothing new in dev:** the run changes nothing and opens no PR.
 - **Dev moved on while the PR was open:** run it again. The same PR gets the newer image and needs approving again.
-- **Roll back:** revert the promotion PR in `linkly-platform`. The revert needs 2 approvals too. Do not edit the image in `prod/` here, because the next promotion run puts the approved image back.
+- **Roll back an image** using the [production rollback workflow](#production-image-rollback).
 - **Settings:** for a service already in prod, only the image is carried over. If a new version needs a setting you added to its `dev/` values, add it to its `prod/` values in a PR before you promote.
 - **Resources:** these are copied from the service's dev file, so check the prod plan for resource changes, not only the image.
 
 The workflow needs two repository secrets from the `linkly-platform-writer` GitHub App: `PLATFORM_WRITER_APP_CLIENT_ID` and `PLATFORM_WRITER_APP_PRIVATE_KEY`.
+
+
+## Production image rollback
+
+On main, run **Actions → Roll back prod image** with the service name and the full
+40-character SHA of a known healthy commit from the first-parent history of
+`linkly-platform` main. Use the platform commit, not the application commit.
+
+The workflow opens a platform PR restoring only the production image digest.
+Check that the image is still in ECR, supports the current schema and settings,
+and that no competing promotion is pending. Review the plan and get two approvals.
+After merge, watch **Promote services (prod)** and verify the running digest,
+Argo CD health and the public HTTPS endpoint. Keep the dev values file in place.
+
+This is manual recovery. It leaves data and infrastructure settings unchanged.

@@ -1,0 +1,58 @@
+name: Roll back prod image
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Production service name
+        required: true
+        type: string
+      revision:
+        description: Full linkly-platform main commit SHA from a known healthy production release
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    name: Open a production rollback PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout linkly-gitops
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate platform writer token
+        id: writer-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.PLATFORM_WRITER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PLATFORM_WRITER_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: linkly-platform
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout linkly-platform
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: team-delta-golden-path/linkly-platform
+          ref: main
+          token: ${{ steps.writer-token.outputs.token }}
+          fetch-depth: 0
+          path: platform
+
+      - name: Restore only the approved image digest
+        env:
+          GH_TOKEN: ${{ steps.writer-token.outputs.token }}
+          APP_SLUG: ${{ steps.writer-token.outputs.app-slug }}
+          SERVICE: ${{ inputs.service }}
+          REVISION: ${{ inputs.revision }}
+        working-directory: platform
+        run: bash ../scripts/rollback.sh
