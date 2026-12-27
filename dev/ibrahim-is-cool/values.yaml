@@ -1,0 +1,12 @@
+{
+  "team": "links",
+  "costCentre": "links",
+  "image": {
+    "repository": "338598051212.dkr.ecr.eu-west-2.amazonaws.com/ibrahim-is-cool",
+    "digest": "sha256:f4137e7af7f70380841052e3a5bb90746055403e37e759085d5535002dea1506"
+  },
+  "env": {
+    "DB_HOST": "shared-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com",
+    "DB_SECRET_ARN": "arn:aws:secretsmanager:eu-west-2:338598051212:secret:linkly/dev/services/ibrahim-is-cool/postgres-xnUGmK"
+  }
+}
