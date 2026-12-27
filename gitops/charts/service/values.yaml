@@ -10,6 +10,8 @@ image:
   digest: ""
 
 replicas: 1
+# Enable only in prod values after installing the controller. Requires replicas >= 2.
+rolloutEnabled: false
 runAsUser: 10001
 port: 8080
 healthPath: /healthz
@@ -34,3 +36,4 @@ monitoring:
     release: kube-prometheus-stack
 
 env: {}
+

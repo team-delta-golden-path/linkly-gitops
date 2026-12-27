@@ -52,3 +52,22 @@ jobs:
             exit 1
           fi
           echo "Rendering without environment failed as expected"
+
+      - name: Check production rollout opt-in
+        run: |
+          set -euo pipefail
+          render() {
+            helm template test "$CHART" -f "$EXAMPLE" --show-only templates/deployment.yaml "$@"
+          }
+          render --set environment=dev,rolloutEnabled=true > dev.yaml
+          render --set environment=prod > prod.yaml
+          grep -Fx 'kind: Deployment' dev.yaml
+          grep -Fx 'kind: Deployment' prod.yaml
+          render --set environment=prod,rolloutEnabled=true,replicas=2 > rollout.yaml
+          grep -Fx 'kind: Rollout' rollout.yaml
+          grep -F 'progressDeadlineAbort: true' rollout.yaml
+          grep -F 'pause: {}' rollout.yaml
+          if render --set environment=prod,rolloutEnabled=true,replicas=1 > /dev/null; then
+            echo 'Expected a single-replica canary to fail' >&2
+            exit 1
+          fi
