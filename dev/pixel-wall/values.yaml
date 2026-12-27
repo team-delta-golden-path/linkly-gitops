@@ -5,4 +5,4 @@ image:
   digest: sha256:0a5f88ee44c48072964b2e5c35db20689b9f740c20cd051bbd7e137213e3f05d
 env:
   DB_HOST: pixel-wall-dev.c52c0weiuqr4.eu-west-2.rds.amazonaws.com
-  DB_SECRET_ARN: arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-8ef41e8c-ec1b-4c27-8081-0b57070fb93f-1B4EV7
+  DB_SECRET_ARN: arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-79c0f535-bc44-4774-92a1-f10aad10d16c-s3mCkP
