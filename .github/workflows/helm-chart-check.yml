@@ -38,21 +38,6 @@ jobs:
       - name: Helm template
         run: helm template test "$CHART" -f "$EXAMPLE" > rendered.yaml
 
-      - name: Validate with kubeconform
-        run: |
-          kubeconform -strict -summary \
-            -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/1c380e6a4f0dd97e0779116a913f07a07f369e24/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            rendered.yaml
-
-      - name: Missing required value fails
-        run: |
-          if helm template test "$CHART" -f "$EXAMPLE" --set environment= > /dev/null 2>&1; then
-            echo "Rendering without environment should fail but it passed" >&2
-            exit 1
-          fi
-          echo "Rendering without environment failed as expected"
-
       - name: Check production rollout opt-in
         run: |
           set -euo pipefail
@@ -71,3 +56,18 @@ jobs:
             echo 'Expected a single-replica canary to fail' >&2
             exit 1
           fi
+
+      - name: Validate with kubeconform
+        run: |
+          kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/1c380e6a4f0dd97e0779116a913f07a07f369e24/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered.yaml
+
+      - name: Missing required value fails
+        run: |
+          if helm template test "$CHART" -f "$EXAMPLE" --set environment= > /dev/null 2>&1; then
+            echo "Rendering without environment should fail but it passed" >&2
+            exit 1
+          fi
+          echo "Rendering without environment failed as expected"
