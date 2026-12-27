@@ -1,0 +1,8 @@
+team: links
+costCentre: links
+image:
+  repository: 338598051212.dkr.ecr.eu-west-2.amazonaws.com/custer
+  digest: sha256:53c942304481aea01b6e1eadde0b5ba7f85395a75fea579eed9bea3574354b4c
+env:
+  DB_HOST: "custer-prod.c52c0weiuqr4.eu-west-2.rds.amazonaws.com"
+  DB_SECRET_ARN: "arn:aws:secretsmanager:eu-west-2:338598051212:secret:rds!db-b7589cd9-15f1-45c1-ab90-d39103350b97-GOzyEd"
