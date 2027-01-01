@@ -1,8 +1,23 @@
-# Linkly GitOps
+<p align="center">
+  <img src="assets/banner.png" alt="Linkly GitOps" width="100%">
+</p>
 
 This repository defines which image and settings each Linkly service should use in dev and prod. You can review a deployment in Git and see exactly what changed.
 
 ## How it works
+
+```mermaid
+flowchart LR
+    devfile["dev/ values file"] --> argodev["Argo CD<br/>updates dev"]
+    argodev -- "Promote to prod" --> pr["Pull request in<br/>linkly-platform"]
+    pr -- "Two approvals" --> prodfile["prod/ values file"]
+    prodfile --> argoprod["Argo CD<br/>updates prod"]
+
+    classDef path fill:#FFCE2E,stroke:#0A5C43,stroke-width:2px,color:#10261E
+    classDef done fill:#0A5C43,stroke:#FFCE2E,stroke-width:2px,color:#FFFFFF
+    class devfile,argodev,pr,prodfile path
+    class argoprod done
+```
 
 1. The platform writes a `values.yaml` file for each service and environment on `main`.
 2. Argo CD watches the service folders. It combines each file with the shared Helm chart, a set of Kubernetes templates, and updates the cluster.
